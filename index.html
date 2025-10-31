@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      background: #f8f9fa;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-top: 20px;
+      color: #c62828;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .card {
+      background: white;
+      width: 100%;
+      max-width: 480px;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+      padding: 30px;
+      margin-top: 20px;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    label {
+      font-weight: 500;
+      display: block;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 18px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+
+    button {
+      background: #c62828;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #b71c1c;
+    }
+
+    .result {
+      margin-top: 20px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      display: none;
+    }
+
+    .result h2 {
+      margin-top: 0;
+    }
+
+    .risk-low { border-left: 6px solid #2e7d32; }
+    .risk-moderate { border-left: 6px solid #fbc02d; }
+    .risk-high { border-left: 6px solid #f57c00; }
+    .risk-critical { border-left: 6px solid #d32f2f; }
+
+    footer {
+      margin-top: 40px;
+      font-size: 0.9rem;
+      color: #777;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🩸 Sickle Cell Detector Lite</h1>
+
+  <div class="card">
+    <form id="detectorForm">
+      <label for="temperature">Temperature (°F):</label>
+      <input type="number" id="temperature" step="0.1" required>
+
+      <label for="oxygen">Oxygen Level (%):</label>
+      <input type="number" id="oxygen" required>
+
+      <label for="heartRate">Heart Rate (bpm):</label>
+      <input type="number" id="heartRate" required>
+
+      <label for="pain">Pain Level (0–10):</label>
+      <input type="number" id="pain" min="0" max="10" required>
+
+      <button type="submit">Check Status</button>
+    </form>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <footer>Developed by Faith Daniel and Esther Adeniyi | Powered by rule-based logic</footer>
+
+  <script>
+    const form = document.getElementById('detectorForm');
+    const resultDiv = document.getElementById('result');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const temp = parseFloat(document.getElementById('temperature').value);
+      const oxy = parseFloat(document.getElementById('oxygen').value);
+      const hr = parseFloat(document.getElementById('heartRate').value);
+      const pain = parseInt(document.getElementById('pain').value);
+
+      let totalScore = 0;
+      let messages = [];
+
+      // Temperature logic
+      if (temp >= 101.1) { messages.push("🌡️ High fever detected."); totalScore += 40; }
+      else if (temp >= 100.4) { messages.push("Fever detected."); totalScore += 20; }
+      else if (temp < 95.0) { messages.push("Low temperature detected."); totalScore += 20; }
+      else { messages.push("Normal temperature."); }
+
+      // Oxygen logic
+      if (oxy < 90) { messages.push("🫁 Critically low oxygen level!"); totalScore += 40; }
+      else if (oxy < 95) { messages.push("Low oxygen level detected."); totalScore += 20; }
+      else if (oxy <= 100) { messages.push("Normal oxygen level."); }
+
+      // Heart rate logic
+      if (hr >= 130) { messages.push("❤️ Very high heart rate."); totalScore += 40; }
+      else if (hr > 100) { messages.push("High heart rate detected."); totalScore += 20; }
+      else { messages.push("Normal heart rate."); }
+
+      // Pain level logic
+      if (pain >= 8) { messages.push("⚡ Severe pain detected."); totalScore += 40; }
+      else if (pain >= 5) { messages.push("Moderate pain detected."); totalScore += 20; }
+      else { messages.push("Pain level normal."); }
+
+      // Determine risk level
+      let riskLevel, riskClass;
+      if (totalScore >= 80) { 
+        riskLevel = "🔴 CRITICAL - GO TO EMERGENCY ROOM NOW!";
+        riskClass = "risk-critical";
+      } else if (totalScore >= 50) { 
+        riskLevel = "🟠 HIGH - Call your doctor immediately";
+        riskClass = "risk-high";
+      } else if (totalScore >= 30) { 
+        riskLevel = "🟡 MODERATE - Monitor closely";
+        riskClass = "risk-moderate";
+      } else {
+        riskLevel = "🟢 LOW - Continue monitoring";
+        riskClass = "risk-low";
+      }
+
+      // Display results
+      resultDiv.className = `result ${riskClass}`;
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = `
+        <h2>Result</h2>
+        <p>${messages.join('<br>')}</p>
+        <hr>
+        <p><strong>Total Risk Score:</strong> ${totalScore}</p>
+        <p><strong>Overall Risk Level:</strong> ${riskLevel}</p>
+      `;
+    });
+  </script>
+</body>
+</html>
